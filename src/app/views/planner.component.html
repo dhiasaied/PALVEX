@@ -1,0 +1,126 @@
+<div class="page">
+  <pvx-page-head [heading]="board.run().title">
+    <span chip class="chip" [class]="'chip ' + status().tone">{{ status().text }}</span>
+    <a class="btn" routerLink="/manifest"><pvx-icon name="list" />Manifest</a>
+    <button class="btn" type="button" (click)="print()"><pvx-icon name="print" />Print plan</button>
+    <button class="btn dark" type="button" (click)="compare()"><pvx-icon name="layers" />Compare plans</button>
+  </pvx-page-head>
+
+  <div class="panel strip">
+    <span><pvx-icon name="warehouse" /><b>Dock 0{{ board.run().dock }}</b> {{ board.vehicle().driver }}</span>
+    @for (l of board.legs(); track l.place.name; let i = $index) { <span class="stop" [style.--tone]="tones[i]"><b>{{ l.place.name }}</b> <i class="num soft">{{ l.arrive }}</i></span> }
+    <span class="end num"><pvx-icon name="weight" /><b>{{ live().totalWeight - live().weight }} kg unplaced</b> of {{ live().totalWeight }} kg</span>
+  </div>
+
+  <div class="split">
+    <section class="panel scene">
+      <pvx-viewport #view>
+        <div tl class="tool plate"><span><pvx-icon name="truck" /><b class="mono">{{ board.vehicle().plate }}</b>{{ board.vehicle().name }}</span></div>
+        @if (running() && move(); as m) { <p tl class="tool now"><b>{{ label[m.kind] }}</b><span class="mono">{{ m.id }}</span></p> }
+        @if (comparing()) { <p tl class="tool now"><b>Proposed plan</b><span class="mono">{{ after().placed }} / {{ after().total }} placed</span></p> }
+        <div tr class="tool" role="group" aria-label="Camera">
+          @for (v of views; track v.id) { <button type="button" [attr.aria-pressed]="stage.bayView() === v.id" (click)="stage.bayView.set(v.id)" [attr.aria-label]="v.name"><pvx-icon [name]="v.icon" /><span>{{ v.name }}</span></button> }
+        </div>
+        <pvx-view-tools tr part="light" (fullscreen)="view.toggleFullscreen()" />
+        <div bl class="tool">
+          <button type="button" aria-label="Undo" [disabled]="!board.canUndo() || running()" (click)="board.undo()"><pvx-icon name="undo" /></button>
+          <button type="button" aria-label="Redo" [disabled]="!board.canRedo() || running()" (click)="board.redo()"><pvx-icon name="redo" /></button>
+        </div>
+        @if (running()) {
+          <pvx-player bc label="Loading sequence" [playing]="stage.moving()" [at]="stage.moveAt()" [max]="stage.moves().length" [prefix]="'0' + (step() + 1) + ' / 0' + stage.moves().length" [phase]="label[move()!.kind]" (toggled)="toggle()" (sought)="stage.seekPlan($event)" />
+        } @else if (!comparing() && board.pallets().length && !board.run().sealed) {
+          <div bc class="tool"><button type="button" (click)="replay()"><pvx-icon class="hot" name="play" />{{ live().placed < live().total ? 'Optimize' : 'Replay load' }}</button></div>
+        }
+        <pvx-view-tools br />
+      </pvx-viewport>
+      <dl class="stats">
+        @for (s of stats(); track s.name) {
+          <div><dt><pvx-icon [name]="s.icon" />{{ s.name }}</dt><dd class="num"><b>{{ s.big }}</b> <small>{{ s.of }}</small></dd><i class="ticks" [class.hot]="s.hot" [style.--k]="s.k"></i></div>
+        }
+      </dl>
+    </section>
+
+    <aside class="panel side">
+      @if (running()) {
+        <header><h2>Transfer sequence</h2><span class="mono small soft">Bay 0{{ board.run().dock }}</span></header>
+        <div class="current">
+          <span class="mono">Move {{ step() + 1 }} of {{ stage.moves().length }}</span><b>{{ move()!.id }}</b>
+          <span>{{ label[move()!.kind] }}</span>
+        </div>
+        <ol class="moves">
+          @for (m of stage.moves(); track $index) {
+            <li [class.done]="$index < step()" [class.on]="$index === step()"><i class="mono">{{ $index + 1 }}</i><b>{{ m.id }}</b><span>{{ label[m.kind] }}</span></li>
+          }
+        </ol>
+        <p class="line"><span>One-run estimate</span><b class="num">{{ price() }}</b></p>
+        <button class="btn wide" type="button" (click)="stage.finishPlan()">Finish sequence</button>
+      } @else if (comparing()) {
+        <header><h2>Compare plans</h2><button class="icon-btn" type="button" aria-label="Close comparison" (click)="comparing.set(false)"><pvx-icon name="close" /></button></header>
+        <div class="seg" role="group" aria-label="Proposed plan">
+          <button type="button" [attr.aria-pressed]="lane() === 'compact'" (click)="lane.set('compact')">Compact</button>
+          <button type="button" [attr.aria-pressed]="lane() === 'opposite'" (click)="lane.set('opposite')">Opposite lane</button>
+        </div>
+        <div class="plans">
+          <figure><pvx-floor-plan [pallets]="board.pallets()" [layout]="board.layout()" [vehicle]="board.vehicle()" /><figcaption>Now <b class="num">{{ board.report().placed }} / {{ board.report().total }}</b></figcaption></figure>
+          <pvx-icon name="arrow" />
+          <figure><pvx-floor-plan [pallets]="board.pallets()" [layout]="proposed()" [vehicle]="board.vehicle()" /><figcaption>Proposed <b class="num">{{ after().placed }} / {{ after().total }}</b></figcaption></figure>
+        </div>
+        <dl class="delta num">
+          <div><dt>Floor used</dt><dd>{{ percent(board.report().floor) }} <pvx-icon name="arrow" /><b>{{ percent(after().floor) }}</b></dd></div>
+          <div><dt>Weight placed</dt><dd>{{ board.report().weight }} <pvx-icon name="arrow" /><b>{{ after().weight }} kg</b></dd></div>
+          <div><dt>Still on the dock</dt><dd>{{ board.report().total - board.report().placed }} <pvx-icon name="arrow" /><b>{{ after().total - after().placed }}</b></dd></div>
+          <div><dt>Spare length</dt><dd>{{ board.report().spareLength }} <pvx-icon name="arrow" /><b>{{ after().spareLength }} cm</b></dd></div>
+        </dl>
+        @if (after().placed === after().total) { <p class="box ok"><b>Everything fits in one trip · {{ price() }}</b>{{ after().spareLength < 10 ? 'Almost no spare length. Check real clearances first.' : 'Based on nominal sizes. Check real clearances first.' }}</p> }
+        @else { <p class="box hold"><b>{{ after().total - after().placed }} still on the dock</b>No complete plan was found for this truck. A larger one may take them.</p> }
+        <span class="grow"></span>
+        <button class="btn go wide" type="button" (click)="apply()"><pvx-icon name="layers" />Rearrange pallets</button>
+        <button class="btn plain wide" type="button" (click)="comparing.set(false)">Keep the current plan</button>
+      } @else if (pallet(); as p) {
+        <header><h2>Pallet · {{ p.rack }}</h2><span class="pager num"><button class="icon-btn" type="button" aria-label="Previous pallet" (click)="browse(-1)"><pvx-icon name="left" /></button>{{ index() + 1 }} / {{ board.pallets().length }}<button class="icon-btn" type="button" aria-label="Next pallet" (click)="browse(1)"><pvx-icon name="right" /></button></span></header>
+        <div class="who">
+          @if (thumbs.pallets()[p.stop]; as src) { <img [src]="src" alt="" width="66" height="66" /> }
+          <p><b>{{ p.id }}</b><span class="soft small">{{ p.cargo }}</span></p>
+        </div>
+        @if (board.report().issues.length) { <p class="box hold"><b>{{ board.report().issues[0] }}</b>{{ board.report().issues[1] ?? 'Compare plans to look for a better one.' }}</p> }
+        @else { <p class="box ok"><b>All pallets fit · one trip</b>{{ board.report().weight }} kg placed, {{ board.report().spareLength }} cm of floor to spare.</p> }
+        <dl class="facts num">
+          <div><dt><pvx-icon name="ruler" />Dimensions</dt><dd>{{ p.l }} × {{ p.w }} × {{ p.h }} cm</dd></div>
+          <div><dt><pvx-icon name="weight" />Weight</dt><dd>{{ p.weight }} kg</dd></div>
+          <div><dt><pvx-icon name="pin" />Stop</dt><dd class="stop" [style.--tone]="tones[p.stop]">{{ board.run().stops[p.stop] }}</dd></div>
+          <div><dt><pvx-icon name="move" />Position</dt><dd>{{ p.pose ? p.pose.x + ', ' + p.pose.y + ' cm · ' + (p.pose.turned ? 90 : 0) + '°' : 'On the dock' }}</dd></div>
+        </dl>
+        <span class="grow"></span>
+        @if (board.run().sealed) {
+          <button class="btn wide" type="button" (click)="seal()"><pvx-icon name="unlock" />Open the truck</button>
+        } @else {
+          @if (stage.placing()) {
+            <div class="pad" role="group" aria-label="Move pallet">
+              <button class="btn" type="button" aria-label="Towards the cab" [disabled]="!p.pose" (click)="nudge(-1, 0)"><pvx-icon name="left" /></button>
+              <button class="btn" type="button" aria-label="Towards the far side" [disabled]="!p.pose" (click)="nudge(0, -1)"><pvx-icon name="up" /></button>
+              <button class="btn" type="button" aria-label="Towards the near side" [disabled]="!p.pose" (click)="nudge(0, 1)"><pvx-icon name="down" /></button>
+              <button class="btn" type="button" aria-label="Towards the doors" [disabled]="!p.pose" (click)="nudge(1, 0)"><pvx-icon name="right" /></button>
+              @if (p.pose) { <button class="btn all" type="button" (click)="unload()">Back to the dock</button> } @else { <button class="btn all" type="button" (click)="place()">Put on the truck</button> }
+            </div>
+            <p class="small soft">Drag a pallet in the scene, or use the arrows.</p>
+          }
+          <button class="btn go wide" type="button" [disabled]="board.report().issues.length > 0" (click)="seal()"><pvx-icon name="lock" />Seal truck</button>
+          <div class="two">
+            <button class="btn" type="button" [attr.aria-pressed]="stage.placing()" (click)="stage.placing.set(!stage.placing())"><pvx-icon name="move" />{{ stage.placing() ? 'Done' : 'Position' }}</button>
+            <button class="btn" type="button" (click)="turn()"><pvx-icon name="turn" />Turn 90°</button>
+          </div>
+        }
+      } @else {
+        <h2>No pallets yet</h2>
+        <p class="soft">Add pallets by hand or import a CSV file, then come back to plan the floor.</p>
+        <a class="btn go wide" routerLink="/manifest"><pvx-icon name="plus" />Open the manifest</a>
+      }
+    </aside>
+  </div>
+
+  <section class="print-only">
+    <h2>{{ board.vehicle().name }} {{ board.vehicle().plate }}, floor plan</h2>
+    <pvx-floor-plan [pallets]="board.pallets()" [layout]="board.layout()" [vehicle]="board.vehicle()" />
+    <ul>@for (p of board.pallets(); track p.id) { <li>{{ p.id }}: {{ p.cargo }}, {{ board.run().stops[p.stop] }}, {{ p.weight }} kg, {{ p.pose ? p.pose.x + ' / ' + p.pose.y + ' cm' : 'on the dock' }}</li> }</ul>
+  </section>
+</div>

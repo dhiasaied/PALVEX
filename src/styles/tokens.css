@@ -1,0 +1,27 @@
+:root {
+  --page: #f2f3f5;
+  --panel: #ffffff;
+  --sunk: #f5f6f8;
+  --line: #e3e6ea;
+  --ink: #17191d;
+  --soft: #5a616b;
+  --orange: #ff6212;
+  --orange-ink: #b63c00;
+  --orange-wash: #fff1e8;
+  --orange-line: #ffb48a;
+  --teal: #58b8a4;
+  --teal-ink: #16614f;
+  --teal-wash: #e6f5f0;
+  --amber-ink: #8a5300;
+  --amber-wash: #fff4da;
+  --blue-ink: #2a5686;
+  --blue-wash: #e8f1fb;
+  --stage: #23272e;
+  --glass: #15181df0;
+  --r: 14px;
+  --r-s: 9px;
+  --sans: 'Onest Variable', system-ui, sans-serif;
+  --mono: 'Sometype Mono Variable', ui-monospace, monospace;
+  --pad: clamp(14px, 2.6vw, 36px);
+  --ease: cubic-bezier(.22, .8, .24, 1);
+}

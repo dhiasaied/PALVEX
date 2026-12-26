@@ -1,0 +1,8 @@
+@media print {
+  @page { margin: 14mm; }
+  html { background: #fff; }
+  pvx-header, pvx-toast, .no-print, button, .btn { display: none !important; }
+  .page { padding: 0; max-width: none; }
+  .print-only { display: block !important; }
+}
+.print-only { display: none; }

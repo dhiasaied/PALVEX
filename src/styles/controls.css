@@ -1,0 +1,48 @@
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 16px; border-radius: var(--r-s); border: 1px solid var(--line); background: var(--panel); font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; transition: background .18s, border-color .18s, transform .18s var(--ease); }
+.btn:hover { background: var(--sunk); border-color: #cfd4da; }
+.btn:active { transform: scale(.98); }
+.btn[disabled] { opacity: .5; pointer-events: none; }
+.btn.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn.dark:hover { background: #30343b; }
+/* Dark text on orange: white would fall short of a 4.5:1 contrast. */
+.btn.go { background: var(--orange); border-color: var(--orange); color: #1c0a00; }
+.btn.go:hover { background: #ff7631; border-color: #ff7631; }
+.btn.wide { width: 100%; }
+.btn.plain { border-color: transparent; background: none; }
+.icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-s); border: 1px solid transparent; background: none; color: var(--soft); transition: background .18s, color .18s; }
+.icon-btn:hover { background: var(--sunk); color: var(--ink); }
+.icon-btn[disabled] { opacity: .35; pointer-events: none; }
+.icon-btn.line { border-color: var(--line); }
+
+.chip { letter-spacing: 0; display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 99px; font-size: 12.5px; font-weight: 600; background: var(--sunk); color: var(--soft); white-space: nowrap; }
+.chip::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.chip.ok { background: var(--teal-wash); color: var(--teal-ink); }
+.chip.hold { background: var(--orange-wash); color: var(--orange-ink); }
+.chip.wait { background: var(--amber-wash); color: var(--amber-ink); }
+.chip.work { background: var(--blue-wash); color: var(--blue-ink); }
+
+.seg { display: inline-flex; padding: 4px; gap: 2px; border-radius: 11px; background: var(--sunk); border: 1px solid var(--line); }
+.seg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 0 13px; border: 0; border-radius: 8px; background: none; font-weight: 580; font-size: 13.5px; color: var(--soft); white-space: nowrap; }
+.seg button[aria-pressed='true'] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px #1718201f; }
+
+.tool { display: inline-flex; padding: 4px; gap: 2px; border-radius: 12px; background: var(--glass); color: #eceef1; border: 1px solid #ffffff17; }
+.tool button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 38px; min-height: 36px; padding: 0 11px; border: 0; border-radius: 8px; background: none; font-weight: 580; font-size: 13.5px; color: #dfe3e8; white-space: nowrap; transition: background .18s; }
+.tool button:hover { background: #ffffff1a; }
+.tool button[aria-pressed='true'] { background: #fff; color: var(--ink); }
+.tool button[disabled] { opacity: .35; pointer-events: none; }
+
+.field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+.input { width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid #c9ced5; border-radius: var(--r-s); background: #fff; font-size: 15px; font-weight: 450; }
+.input:hover { border-color: #a7aeb8; }
+select.input { padding-right: 8px; }
+
+.bar { height: 5px; border-radius: 9px; background: #e8eaed; overflow: hidden; }
+.bar > i { display: block; height: 100%; border-radius: inherit; background: var(--ink); transform-origin: left; transition: width .5s var(--ease); }
+.bar.orange > i { background: var(--orange); }
+.bar.teal > i { background: var(--teal); }
+
+.stop { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.stop::before { content: ''; width: 9px; height: 9px; border-radius: 3px; background: var(--tone); }
+
+/* Controls projected over the 3D view. The layers that hold them let the pointer through to the scene. */
+pvx-viewport > div > * { pointer-events: auto; }
