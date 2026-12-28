@@ -24,7 +24,7 @@ PALVEX follows a delivery from the warehouse rack to the sealed truck. A forklif
 
 Its signature scenario is a small puzzle. Three long pallets already lie across a truck, and a fourth is waiting on the dock. It does not fit, until the planner finds the arrangement that takes all four.
 
-The application runs entirely in the browser. There is no server and no account: the board is saved in local storage. Runs, drivers, vehicles, and prices are **sample data**. The visual concept was inspired by a logistics dashboard shown in an Instagram reel; the code, the 3D models, the brand, and the copy were made for this project.
+The application runs entirely in the browser. There is no server and no account: the board is saved in local storage. Runs, drivers, vehicles, and prices are **sample data**. The code, the 3D models, the brand, and the copy were made for this project.
 
 ## Project Objectives
 
